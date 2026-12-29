@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('借还台')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>借还台</h1>
+            <div class="sub">借书、还书、遗失登记均调用存储过程，由数据库完成校验与事务提交</div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="grid grid-3">
+        <div class="card">
+            <h2>借书</h2>
+            <form th:action="@{/circulation/borrow}" method="post">
+                <div class="field" style="margin-bottom:10px;">
+                    <label for="cardNo">读者借阅证号</label>
+                    <input id="cardNo" name="cardNo" type="text" placeholder="如 202300010001" required>
+                </div>
+                <div class="field" style="margin-bottom:14px;">
+                    <label for="borrowBarcode">馆藏条码</label>
+                    <input id="borrowBarcode" name="barcode" type="text" placeholder="如 HBU0004002" required>
+                </div>
+                <button class="btn" type="submit">确认借出</button>
+            </form>
+            <p class="small muted" style="margin-bottom:0;">校验：证件状态、借书上限、未缴罚款、同书限借一本、副本是否可借。</p>
+        </div>
+
+        <div class="card">
+            <h2>还书</h2>
+            <form th:action="@{/circulation/return}" method="post">
+                <div class="field" style="margin-bottom:14px;">
+                    <label for="returnBarcode">馆藏条码</label>
+                    <input id="returnBarcode" name="barcode" type="text" placeholder="扫描或输入条码" required>
+                </div>
+                <button class="btn" type="submit">确认归还</button>
+            </form>
+            <p class="small muted" style="margin-bottom:0;">逾期天数扣除闭馆日，按 0.02 元/天生成罚款单；如有人预约，副本自动保留给队首读者。</p>
+        </div>
+
+        <div class="card">
+            <h2>遗失登记</h2>
+            <form th:action="@{/circulation/lost}" method="post"
+                  onsubmit="return confirm('确认该副本遗失？将注销副本并按定价 2 倍生成赔偿单。');">
+                <div class="field" style="margin-bottom:14px;">
+                    <label for="lostBarcode">馆藏条码</label>
+                    <input id="lostBarcode" name="barcode" type="text" placeholder="在借副本条码" required>
+                </div>
+                <button class="btn amber" type="submit">登记遗失</button>
+            </form>
+            <p class="small muted" style="margin-bottom:0;">赔偿金与逾期罚金分类型记账，副本状态置为 LOST，馆藏总数与在架数同步更新。</p>
+        </div>
+    </div>
+
+    <div class="grid grid-4" style="margin-bottom:18px;">
+        <div class="stat"><div class="label">当前在借</div><div class="value" th:text="${stats.active_loans}">0</div></div>
+        <div class="stat warn"><div class="label">逾期未还</div><div class="value" th:text="${stats.overdue_loans}">0</div></div>
+        <div class="stat"><div class="label">今日借出</div><div class="value" th:text="${stats.today_borrow}">0</div></div>
+        <div class="stat"><div class="label">今日归还</div><div class="value" th:text="${stats.today_return}">0</div></div>
+    </div>
+
+    <div class="card">
+        <h2>最近借阅流水</h2>
+        <table>
+            <thead><tr><th>流水号</th><th>读者</th><th>书名</th><th>条码</th><th>借出</th><th>应还</th><th>状态</th></tr></thead>
+            <tbody>
+            <tr th:each="loan : ${recentLoans}">
+                <td class="mono" th:text="${loan.loanId}">1</td>
+                <td>
+                    <span th:text="${loan.readerName}">姓名</span>
+                    <div class="small muted mono" th:text="${loan.cardNo}">证号</div>
+                </td>
+                <td th:text="${loan.title}">书名</td>
+                <td class="mono" th:text="${loan.barcode}">条码</td>
+                <td class="nowrap" th:text="${loan.borrowDate}">日期</td>
+                <td class="nowrap" th:text="${loan.dueDate}">日期</td>
+                <td><span class="badge" th:classappend="${loan.badgeClass}" th:text="${loan.statusText}">状态</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>逾期清单</h2>
+        <table>
+            <thead><tr><th>读者</th><th>书名</th><th>应还</th><th>逾期天数</th><th>预估罚金</th></tr></thead>
+            <tbody>
+            <tr th:each="loan : ${overdueLoans}">
+                <td>
+                    <span th:text="${loan.readerName}">姓名</span>
+                    <div class="small muted mono" th:text="${loan.cardNo}">证号</div>
+                </td>
+                <td th:text="${loan.title}">书名</td>
+                <td th:text="${loan.dueDate}">日期</td>
+                <td><span class="badge danger" th:text="|${loan.overdueDays} 天|">天数</span></td>
+                <td th:text="|${loan.estimatedFine} 元|">金额</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(overdueLoans)}">
+                <td colspan="5" class="empty">没有逾期记录</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

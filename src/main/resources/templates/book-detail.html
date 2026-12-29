@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('图书详情')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1 th:text="${book.title}">书名</h1>
+            <div class="sub" th:text="${book.subtitle}">副书名</div>
+        </div>
+        <a class="btn ghost" th:href="@{/books}">返回检索</a>
+    </div>
+
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2>书目信息</h2>
+            <table>
+                <tbody>
+                <tr><th style="width:110px;">作者</th><td th:text="${book.authors}">作者</td></tr>
+                <tr><th>ISBN</th><td class="mono" th:text="${book.isbn}">ISBN</td></tr>
+                <tr><th>出版社</th><td th:text="${book.publisherName}">出版社</td></tr>
+                <tr><th>出版年</th><td th:text="${book.publishYear}">年份</td></tr>
+                <tr><th>分类</th><td th:text="${book.categoryName}">分类</td></tr>
+                <tr><th>语种 / 页数</th><td th:text="|${book.language} / ${book.pages} 页|">语种</td></tr>
+                <tr><th>定价</th><td th:text="|${book.price} 元|">价格</td></tr>
+                <tr><th>内容简介</th><td th:text="${book.summary}">简介</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>馆藏与预约</h2>
+            <div class="grid grid-3" style="margin-bottom:14px;">
+                <div class="stat"><div class="label">馆藏</div><div class="value" th:text="${book.totalCopies}">0</div></div>
+                <div class="stat"><div class="label">在架</div><div class="value" th:text="${book.availableCopies}">0</div></div>
+                <div class="stat warn"><div class="label">借出</div><div class="value" th:text="${book.onLoanCopies}">0</div></div>
+            </div>
+
+            <div th:if="${loginUser.reader}">
+                <form th:if="${!alreadyReserved and !book.available}" th:action="@{/me/reserve/{id}(id=${book.bookId})}" method="post">
+                    <p class="small muted">该书当前全部借出，可预约排队；到书后系统保留 3 天。</p>
+                    <button class="btn amber" type="submit">预约这本书</button>
+                </form>
+                <p class="small muted" th:if="${alreadyReserved}">您已预约该书，请留意到书通知。</p>
+                <p class="small muted" th:if="${book.available}">该书有在架副本，可直接到借还台办理借阅。</p>
+            </div>
+
+            <div th:if="${!loginUser.reader}">
+                <p class="small muted">馆员可在借还台凭读者证号与下方条码办理借书。</p>
+                <a class="btn" th:href="@{/circulation}">前往借还台</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>副本明细 <span class="hint" th:text="${#lists.size(copies)} + ' 册'">0 册</span></h2>
+        <table>
+            <thead><tr><th>条码</th><th>馆藏地</th><th>索书号</th><th>状态</th><th>定价</th></tr></thead>
+            <tbody>
+            <tr th:each="copy : ${copies}">
+                <td class="mono" th:text="${copy.barcode}">条码</td>
+                <td th:text="${copy.location}">馆藏地</td>
+                <td class="mono" th:text="${copy.shelfCode}">索书号</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${copy.badgeClass}"
+                          th:text="${copy.statusText}">状态</span>
+                </td>
+                <td th:text="${copy.price}">价格</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>预约队列</h2>
+        <table>
+            <thead><tr><th>排位</th><th>读者</th><th>预约时间</th><th>状态</th><th>保留至</th></tr></thead>
+            <tbody>
+            <tr th:each="res : ${queue}">
+                <td th:text="${res.queuePosition}">1</td>
+                <td>
+                    <span th:text="${res.readerName}">姓名</span>
+                    <span class="small muted mono" th:text="${res.cardNo}">证号</span>
+                </td>
+                <td th:text="${res.reserveTimeText}">时间</td>
+                <td><span class="badge" th:text="${res.statusText}">状态</span></td>
+                <td th:text="${res.expireTimeText}">时间</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(queue)}">
+                <td colspan="5" class="empty">暂无预约</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('预约队列')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>预约队列</h1>
+            <div class="sub">按书目分组，队首读者到书后保留 3 天，逾期自动顺延</div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="card">
+        <h2>有效预约 <span class="hint" th:text="|${#lists.size(reservations)} 条|">0 条</span></h2>
+        <table>
+            <thead><tr><th>书名</th><th>排位</th><th>读者</th><th>预约时间</th><th>状态</th><th>保留至</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="res : ${reservations}">
+                <td th:text="${res.title}">书名</td>
+                <td th:text="${res.queuePosition}">1</td>
+                <td>
+                    <span th:text="${res.readerName}">姓名</span>
+                    <div class="small muted mono" th:text="${res.cardNo}">证号</div>
+                </td>
+                <td th:text="${res.reserveTimeText}">时间</td>
+                <td><span class="badge" th:classappend="${res.status == 'READY'} ? 'warn' : 'ok'" th:text="${res.statusText}">状态</span></td>
+                <td th:text="${res.expireTimeText}">时间</td>
+                <td class="right">
+                    <form th:action="@{/reservations/{id}/cancel(id=${res.reservationId})}" method="post"
+                          onsubmit="return confirm('确认取消该读者的预约？');">
+                        <button class="btn small ghost" type="submit">取消预约</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reservations)}"><td colspan="7" class="empty">当前没有有效预约</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

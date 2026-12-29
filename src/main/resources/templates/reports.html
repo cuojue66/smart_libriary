@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('统计报表')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>统计报表</h1>
+            <div class="sub">基于视图与聚合查询，口径与借还业务保持一致</div>
+        </div>
+    </div>
+
+    <div class="grid grid-4">
+        <div class="stat"><div class="label">馆藏副本</div><div class="value" th:text="${stats.copies}">0</div></div>
+        <div class="stat"><div class="label">在借</div><div class="value" th:text="${stats.active_loans}">0</div></div>
+        <div class="stat warn"><div class="label">逾期</div><div class="value" th:text="${stats.overdue_loans}">0</div></div>
+        <div class="stat danger"><div class="label">未结罚款</div><div class="value" th:text="${stats.unpaid_fine}">0</div></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:18px;">
+        <div class="card">
+            <h2>月度借还统计</h2>
+            <table>
+                <thead><tr><th>月份</th><th>借出</th><th>归还</th><th>其中逾期</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${monthly}">
+                    <td th:text="${row.stat_month}">2026-09</td>
+                    <td th:text="${row.borrow_count}">0</td>
+                    <td th:text="${row.return_count}">0</td>
+                    <td th:text="${row.overdue_count}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(monthly)}"><td colspan="4" class="empty">暂无数据</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>借阅热度排行 TOP 10</h2>
+            <table>
+                <thead><tr><th>排名</th><th>书名</th><th>分类</th><th>借出次数</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${bookRank}">
+                    <td th:text="${row.loan_rank}">1</td>
+                    <td th:text="${row.title}">书名</td>
+                    <td th:text="${row.category_name}">分类</td>
+                    <td th:text="${row.borrow_count}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(bookRank)}"><td colspan="4" class="empty">暂无数据</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>分类借阅分布</h2>
+            <table>
+                <thead><tr><th>分类</th><th>借出次数</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${categoryStats}">
+                    <td th:text="${row.category_name}">分类</td>
+                    <td th:text="${row.loan_count}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(categoryStats)}"><td colspan="2" class="empty">暂无数据</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>借阅活跃读者 TOP 10</h2>
+            <table>
+                <thead><tr><th>读者</th><th>借阅证号</th><th>借出次数</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${topReaders}">
+                    <td th:text="${row.reader_name}">姓名</td>
+                    <td class="mono" th:text="${row.card_no}">证号</td>
+                    <td th:text="${row.loan_count}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(topReaders)}"><td colspan="3" class="empty">暂无数据</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>罚款构成</h2>
+        <table>
+            <thead><tr><th>类型</th><th>结算状态</th><th>笔数</th><th>金额合计</th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${fineStats}">
+                <td th:text="${row.type_name}">类型</td>
+                <td th:text="${row.status_name}">状态</td>
+                <td th:text="${row.cnt}">0</td>
+                <td th:text="|${row.amount} 元|">金额</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(fineStats)}"><td colspan="4" class="empty">暂无数据</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

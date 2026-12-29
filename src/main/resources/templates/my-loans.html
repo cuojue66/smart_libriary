@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('我的借阅')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>我的借阅</h1>
+            <div class="sub">
+                <span th:text="${reader.name}">姓名</span> ·
+                可借 <span th:text="${reader.borrowQuotaLeft}">0</span> 册 ·
+                未缴罚款 <span th:text="${reader.unpaidFine}">0.00</span> 元
+            </div>
+        </div>
+        <a class="btn ghost" th:href="@{/books}">去找书</a>
+    </div>
+
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="card">
+        <h2>当前在借 <span class="hint">到期前 30 天可续借一次</span></h2>
+        <table>
+            <thead><tr><th>书名</th><th>条码</th><th>借出</th><th>应还</th><th>状态</th><th>续借</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="loan : ${activeLoans}">
+                <td>
+                    <a th:href="@{/books/{id}(id=${loan.bookId})}" th:text="${loan.title}">书名</a>
+                </td>
+                <td class="mono" th:text="${loan.barcode}">条码</td>
+                <td th:text="${loan.borrowDate}">日期</td>
+                <td th:text="${loan.dueDate}">日期</td>
+                <td>
+                    <span class="badge" th:classappend="${loan.badgeClass}" th:text="${loan.statusText}">状态</span>
+                    <span class="small muted" th:if="${loan.overdueDays > 0}" th:text="|逾期 ${loan.overdueDays} 天|"></span>
+                </td>
+                <td th:text="|${loan.renewCount} 次|">次数</td>
+                <td class="right">
+                    <form th:if="${loan.overdueDays == 0}" th:action="@{/me/renew/{id}(id=${loan.loanId})}" method="post">
+                        <button class="btn small ghost" type="submit">续借</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(activeLoans)}">
+                <td colspan="7" class="empty">当前没有在借图书</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2>我的罚款</h2>
+            <table>
+                <thead><tr><th>类型</th><th>金额</th><th>状态</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="fine : ${fines}">
+                    <td>
+                        <span th:text="${fine.typeText}">类型</span>
+                        <div class="small muted" th:text="${fine.title}">书名</div>
+                    </td>
+                    <td th:text="|${fine.amount} 元|">金额</td>
+                    <td>
+                        <span class="badge" th:classappend="${fine.status == 'UNPAID'} ? 'danger' : 'ok'"
+                              th:text="${fine.statusText}">状态</span>
+                    </td>
+                    <td class="right">
+                        <form th:if="${fine.status == 'UNPAID'}" th:action="@{/me/pay/{id}(id=${fine.fineId})}" method="post">
+                            <button class="btn small amber" type="submit">缴纳</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(fines)}"><td colspan="4" class="empty">没有罚款记录</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>我的预约</h2>
+            <table>
+                <thead><tr><th>书名</th><th>排位</th><th>状态</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="res : ${reservations}">
+                    <td>
+                        <span th:text="${res.title}">书名</span>
+                        <div class="small muted" th:if="${res.status == 'READY'}"
+                             th:text="|请在 ${res.expireTimeText} 前到馆借阅|"></div>
+                    </td>
+                    <td th:text="${res.queueNo}">1</td>
+                    <td><span class="badge" th:text="${res.statusText}">状态</span></td>
+                    <td class="right">
+                        <form th:if="${res.status == 'WAITING' or res.status == 'READY'}"
+                              th:action="@{/me/cancel/{id}(id=${res.reservationId})}" method="post">
+                            <button class="btn small ghost" type="submit">取消</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reservations)}"><td colspan="4" class="empty">没有预约</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>借阅历史</h2>
+        <table>
+            <thead><tr><th>书名</th><th>借出</th><th>应还</th><th>归还</th><th>状态</th></tr></thead>
+            <tbody>
+            <tr th:each="loan : ${historyLoans}">
+                <td th:text="${loan.title}">书名</td>
+                <td th:text="${loan.borrowDate}">日期</td>
+                <td th:text="${loan.dueDate}">日期</td>
+                <td th:text="${loan.returnDate != null ? loan.returnDate : '—'}">日期</td>
+                <td><span class="badge" th:classappend="${loan.badgeClass}" th:text="${loan.statusText}">状态</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(historyLoans)}"><td colspan="5" class="empty">暂无记录</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>通知</h2>
+        <div th:each="notice : ${notices}" class="notice-item">
+            <div class="t">
+                <span class="badge" th:text="${notice.typeText}">类型</span>
+                <span th:text="${notice.title}">标题</span>
+            </div>
+            <div class="c" th:text="${notice.content}">内容</div>
+            <div class="small muted" th:text="${notice.createdAtText}">时间</div>
+        </div>
+        <div th:if="${#lists.isEmpty(notices)}" class="empty">暂无通知</div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

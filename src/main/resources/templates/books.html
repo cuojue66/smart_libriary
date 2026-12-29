@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('馆藏检索')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>馆藏检索</h1>
+            <div class="sub">按书名、ISBN、作者检索，支持分类过滤与“仅看可借”</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <form class="form-row" method="get" th:action="@{/books}">
+            <div class="field" style="flex:1;">
+                <label for="keyword">关键词</label>
+                <input id="keyword" name="keyword" type="search" th:value="${keyword}"
+                       placeholder="书名 / ISBN / 作者">
+            </div>
+            <div class="field">
+                <label for="categoryId">分类</label>
+                <select id="categoryId" name="categoryId">
+                    <option value="">全部分类</option>
+                    <option th:each="c : ${categories}" th:value="${c.categoryId}"
+                            th:text="${c.name}" th:selected="${categoryId != null and categoryId == c.categoryId}">
+                        分类
+                    </option>
+                </select>
+            </div>
+            <div class="field">
+                <label>&nbsp;</label>
+                <label class="small" style="display:flex;align-items:center;gap:6px;">
+                    <input type="checkbox" name="onlyAvailable" value="true"
+                           th:checked="${onlyAvailable}" style="min-width:auto;">
+                    仅看有在架副本
+                </label>
+            </div>
+            <button class="btn" type="submit">检索</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>检索结果 <span class="hint" th:text="${#lists.size(books)} + ' 条'">0 条</span></h2>
+        <table class="book-list">
+            <thead>
+            <tr>
+                <th style="width:34%;">书名 / 作者</th>
+                <th>出版信息</th>
+                <th>分类</th>
+                <th>馆藏</th>
+                <th>状态</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="book : ${books}">
+                <td>
+                    <div class="title">
+                        <span class="cover-line"></span>
+                        <a th:href="@{/books/{id}(id=${book.bookId})}" th:text="${book.title}">书名</a>
+                    </div>
+                    <div class="meta" th:text="${book.authors}">作者</div>
+                    <div class="meta mono" th:text="|ISBN ${book.isbn}|">ISBN</div>
+                </td>
+                <td>
+                    <div th:text="${book.publisherName}">出版社</div>
+                    <div class="meta">
+                        <span th:text="${book.publishYear}">年份</span> 年 ·
+                        <span th:text="${book.price}">价格</span> 元
+                    </div>
+                </td>
+                <td th:text="${book.categoryName}">分类</td>
+                <td>
+                    <div>
+                        在架 <b th:text="${book.availableCopies}">0</b> /
+                        馆藏 <span th:text="${book.totalCopies}">0</span>
+                    </div>
+                    <div class="meta">
+                        借出 <span th:text="${book.onLoanCopies}">0</span> ·
+                        预约保留 <span th:text="${book.reservedCopies}">0</span>
+                    </div>
+                </td>
+                <td>
+                    <span class="badge ok" th:if="${book.available}">可借</span>
+                    <span class="badge warn" th:if="${!book.available}">全部借出</span>
+                </td>
+                <td class="right">
+                    <a class="btn small ghost" th:href="@{/books/{id}(id=${book.bookId})}">详情</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(books)}">
+                <td colspan="6" class="empty">没有匹配的图书，换个关键词试试</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('系统参数')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>系统参数</h1>
+            <div class="sub">借期、罚金、预约保留天数等运营参数集中配置，修改后立即生效</div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="card">
+        <h2>参数列表</h2>
+        <table>
+            <thead><tr><th>参数名</th><th>说明</th><th>类型</th><th>当前值</th><th style="width:260px;">修改</th></tr></thead>
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td class="mono" th:text="${item.configKey}">loan_days</td>
+                <td th:text="${item.description}">说明</td>
+                <td th:text="${item.valueType}">INT</td>
+                <td><b th:text="${item.configValue}">60</b></td>
+                <td>
+                    <form class="form-row" th:action="@{/admin/config}" method="post">
+                        <input type="hidden" name="configKey" th:value="${item.configKey}">
+                        <input name="configValue" type="text" th:value="${item.configValue}"
+                               style="min-width:100px;width:120px;" required>
+                        <button class="btn small" type="submit">保存</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="small muted" style="margin-bottom:0;">
+            提示：借期与罚金标准同时保存在读者类型表中，按读者类型可单独设置；此处的默认值用于新增类型与页面提示。
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

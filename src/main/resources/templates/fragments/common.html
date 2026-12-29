@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · 智慧图书馆借阅管理系统'">智慧图书馆借阅管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+
+<nav th:fragment="nav" class="topbar">
+    <div class="brand">
+        智慧图书馆
+        <small>SMART LIBRARY</small>
+    </div>
+
+    <div class="nav-links" th:if="${loginUser != null}">
+        <a th:href="@{/}">首页</a>
+        <a th:href="@{/books}">馆藏检索</a>
+
+        <th:block th:if="${!loginUser.reader}">
+            <a th:href="@{/circulation}">借还台</a>
+            <a th:href="@{/readers}">读者管理</a>
+            <a th:href="@{/reservations}">预约队列</a>
+            <a th:href="@{/fines}">罚款结算</a>
+            <a th:href="@{/reports}">统计报表</a>
+            <a th:if="${loginUser.role == 'ADMIN'}" th:href="@{/admin/config}">系统参数</a>
+        </th:block>
+
+        <a th:if="${loginUser.reader}" th:href="@{/me/loans}">我的借阅</a>
+    </div>
+
+    <div class="user-chip" th:if="${loginUser != null}">
+        <span th:text="${loginUser.displayName}">用户</span>
+        <span class="badge" th:text="${loginUser.roleText}">角色</span>
+        <span class="mono" th:text="${loginUser.username}">账号</span>
+        <form class="logout-form" th:action="@{/logout}" method="post">
+            <button type="submit">退出</button>
+        </form>
+    </div>
+</nav>
+
+<div th:fragment="flash">
+    <div class="alert ok" th:if="${success}" th:text="${success}"></div>
+    <div class="alert err" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    河北大学 数学与信息科学学院 · 软件工程专业 · 数据库原理课程设计<br>
+    智慧图书馆借阅管理系统 · MySQL 9.6 / Spring Boot 3.5 · 2026
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('读者管理')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>读者管理</h1>
+            <div class="sub">借阅证、借书额度、在借册数与罚款状态</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <form class="form-row" method="get" th:action="@{/readers}">
+            <div class="field" style="flex:1;">
+                <label for="keyword">关键词</label>
+                <input id="keyword" name="keyword" type="search" th:value="${keyword}"
+                       placeholder="姓名 / 借阅证号 / 院系">
+            </div>
+            <button class="btn" type="submit">检索</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>读者列表 <span class="hint" th:text="|${#lists.size(readers)} 人|">0 人</span></h2>
+        <table>
+            <thead>
+            <tr><th>借阅证号</th><th>姓名</th><th>院系 / 专业</th><th>类型</th><th>在借</th><th>未缴罚款</th><th>状态</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="reader : ${readers}">
+                <td class="mono" th:text="${reader.cardNo}">证号</td>
+                <td th:text="${reader.name}">姓名</td>
+                <td>
+                    <div th:text="${reader.college}">院系</div>
+                    <div class="small muted" th:text="${reader.major}">专业</div>
+                </td>
+                <td th:text="${reader.typeName}">类型</td>
+                <td>
+                    <span th:text="${reader.currentLoans}">0</span> /
+                    <span th:text="${reader.maxBorrow}">5</span>
+                </td>
+                <td>
+                    <span class="badge" th:classappend="${reader.unpaidFine > 0} ? 'danger' : 'ok'"
+                          th:text="|${reader.unpaidFine} 元|">金额</span>
+                </td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${reader.statusBadgeClass}"
+                          th:text="${reader.statusText}">状态</span>
+                </td>
+                <td class="right"><a class="btn small ghost" th:href="@{/readers/{id}(id=${reader.readerId})}">详情</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(readers)}">
+                <td colspan="8" class="empty">没有匹配的读者</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

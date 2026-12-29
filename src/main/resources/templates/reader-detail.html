@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('读者详情')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1 th:text="${reader.name}">读者</h1>
+            <div class="sub">
+                <span class="mono" th:text="${reader.cardNo}">证号</span> ·
+                <span th:text="${reader.college}">院系</span> ·
+                <span th:text="${reader.typeName}">类型</span>
+            </div>
+        </div>
+        <a class="btn ghost" th:href="@{/readers}">返回列表</a>
+    </div>
+
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="grid grid-4">
+        <div class="stat"><div class="label">当前在借</div><div class="value" th:text="${reader.currentLoans}">0</div></div>
+        <div class="stat"><div class="label">借书上限</div><div class="value" th:text="${reader.maxBorrow}">5</div></div>
+        <div class="stat danger"><div class="label">未缴罚款</div><div class="value" th:text="${reader.unpaidFine}">0.00</div></div>
+        <div class="stat"><div class="label">累计借阅</div><div class="value" th:text="${reader.totalLoans}">0</div></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:18px;">
+        <div class="card">
+            <h2>证件信息</h2>
+            <table>
+                <tbody>
+                <tr><th style="width:96px;">性别</th><td th:text="${reader.genderText}">男</td></tr>
+                <tr><th>专业 / 年级</th><td th:text="|${reader.major} / ${reader.grade}|">专业</td></tr>
+                <tr><th>手机</th><td th:text="${reader.phone}">手机</td></tr>
+                <tr><th>邮箱</th><td th:text="${reader.email}">邮箱</td></tr>
+                <tr><th>有效期至</th><td th:text="${reader.expireDate}">日期</td></tr>
+                <tr>
+                    <th>证件状态</th>
+                    <td><span class="badge" th:classappend="${reader.statusBadgeClass}" th:text="${reader.statusText}">状态</span></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <form th:if="${loginUser.role == 'ADMIN'}" class="form-row" style="margin-top:14px;"
+                  th:action="@{/admin/readers/{id}/status(id=${reader.readerId})}" method="post">
+                <div class="field">
+                    <label for="status">变更证件状态</label>
+                    <select id="status" name="status">
+                        <option value="ACTIVE">正常</option>
+                        <option value="LOST">挂失</option>
+                        <option value="SUSPENDED">冻结</option>
+                        <option value="CANCELLED">注销</option>
+                    </select>
+                </div>
+                <button class="btn small" type="submit">保存</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>当前在借</h2>
+            <table>
+                <thead><tr><th>书名</th><th>条码</th><th>应还</th><th>逾期</th></tr></thead>
+                <tbody>
+                <tr th:each="loan : ${activeLoans}">
+                    <td th:text="${loan.title}">书名</td>
+                    <td class="mono" th:text="${loan.barcode}">条码</td>
+                    <td th:text="${loan.dueDate}">日期</td>
+                    <td>
+                        <span class="badge" th:classappend="${loan.badgeClass}" th:text="${loan.statusText}">状态</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(activeLoans)}"><td colspan="4" class="empty">无在借图书</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>借阅历史</h2>
+        <table>
+            <thead><tr><th>流水号</th><th>书名</th><th>借出</th><th>应还</th><th>归还</th><th>续借</th><th>状态</th></tr></thead>
+            <tbody>
+            <tr th:each="loan : ${historyLoans}">
+                <td class="mono" th:text="${loan.loanId}">1</td>
+                <td th:text="${loan.title}">书名</td>
+                <td th:text="${loan.borrowDate}">日期</td>
+                <td th:text="${loan.dueDate}">日期</td>
+                <td th:text="${loan.returnDate != null ? loan.returnDate : '—'}">日期</td>
+                <td th:text="${loan.renewCount}">0</td>
+                <td><span class="badge" th:classappend="${loan.badgeClass}" th:text="${loan.statusText}">状态</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(historyLoans)}"><td colspan="7" class="empty">暂无记录</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2>罚款记录</h2>
+            <table>
+                <thead><tr><th>类型</th><th>金额</th><th>状态</th><th>时间</th></tr></thead>
+                <tbody>
+                <tr th:each="fine : ${fines}">
+                    <td th:text="${fine.typeText}">类型</td>
+                    <td th:text="|${fine.amount} 元|">金额</td>
+                    <td><span class="badge" th:classappend="${fine.status == 'UNPAID'} ? 'danger' : 'ok'" th:text="${fine.statusText}">状态</span></td>
+                    <td th:text="${fine.createdAtText}">时间</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(fines)}"><td colspan="4" class="empty">无罚款记录</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>预约记录</h2>
+            <table>
+                <thead><tr><th>书名</th><th>排位</th><th>状态</th><th>保留至</th></tr></thead>
+                <tbody>
+                <tr th:each="res : ${reservations}">
+                    <td th:text="${res.title}">书名</td>
+                    <td th:text="${res.queueNo}">1</td>
+                    <td><span class="badge" th:text="${res.statusText}">状态</span></td>
+                    <td th:text="${res.expireTimeText}">时间</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(reservations)}"><td colspan="4" class="empty">无预约</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('罚款结算')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>罚款结算</h1>
+            <div class="sub">逾期罚金与遗失赔偿分类型记账，缴费后即时解除借书限制</div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="card">
+        <h2>罚款单 <span class="hint" th:text="|${#lists.size(fines)} 条|">0 条</span></h2>
+        <table>
+            <thead><tr><th>单号</th><th>读者</th><th>类型 / 图书</th><th>金额</th><th>逾期</th><th>状态</th><th>生成时间</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="fine : ${fines}">
+                <td class="mono" th:text="${fine.fineId}">1</td>
+                <td>
+                    <span th:text="${fine.readerName}">姓名</span>
+                    <div class="small muted mono" th:text="${fine.cardNo}">证号</div>
+                </td>
+                <td>
+                    <div th:text="${fine.typeText}">类型</div>
+                    <div class="small muted" th:text="${fine.title}">图书</div>
+                </td>
+                <td th:text="|${fine.amount} 元|">金额</td>
+                <td th:text="${fine.overdueDays > 0 ? fine.overdueDays + ' 天' : '—'}">天数</td>
+                <td>
+                    <span class="badge" th:classappend="${fine.status == 'UNPAID'} ? 'danger' : 'ok'"
+                          th:text="${fine.statusText}">状态</span>
+                </td>
+                <td th:text="${fine.createdAtText}">时间</td>
+                <td class="right">
+                    <form th:if="${fine.status == 'UNPAID'}" th:action="@{/fines/{id}/pay(id=${fine.fineId})}" method="post"
+                          onsubmit="return confirm('确认已收到该笔款项？');">
+                        <button class="btn small amber" type="submit">收款</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(fines)}"><td colspan="8" class="empty">没有罚款记录</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

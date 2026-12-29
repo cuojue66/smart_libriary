@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('登录')}"></head>
+<body>
+<div class="login-wrap">
+    <div class="login-left">
+        <h1>智慧图书馆</h1>
+        <div class="rule"></div>
+        <p>以馆藏副本为最小管理单位，把借书、还书、预约、续借、逾期罚款与遗失赔偿串成一条可追溯的业务链。</p>
+        <ul>
+            <li>多副本馆藏与在架数量实时一致</li>
+            <li>借还业务全部在事务中完成</li>
+            <li>预约队列按序保留，到书自动通知</li>
+            <li>逾期天数扣除闭馆日，罚金自动结算</li>
+        </ul>
+    </div>
+
+    <div class="login-right">
+        <div class="login-box">
+            <h2>用户登录</h2>
+            <div class="sub">读者使用借阅证号，馆员使用工号</div>
+
+            <div class="alert err" th:if="${param.error}">账号或口令错误，或借阅证状态异常</div>
+            <div class="alert ok" th:if="${param.logout}">已安全退出</div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="username">账号</label>
+                    <input id="username" name="username" type="text" autocomplete="username"
+                           placeholder="借阅证号 / 工号" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="password">口令</label>
+                    <input id="password" name="password" type="password"
+                           autocomplete="current-password" placeholder="登录口令" required>
+                </div>
+                <button class="btn" type="submit">登录</button>
+            </form>
+
+            <div class="demo">
+                演示账号<br>
+                读者：202300010001 / 123456<br>
+                馆员：S0002 / lib123456<br>
+                管理员：S0001 / admin123
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

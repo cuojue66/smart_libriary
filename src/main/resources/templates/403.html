@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('无权访问')}"></head>
+<body>
+<nav th:replace="~{fragments/common :: nav}"></nav>
+
+<main class="container">
+    <div class="card" style="text-align:center;padding:60px 20px;">
+        <h1 style="font-size:44px;margin:0;color:var(--amber);">403</h1>
+        <p style="font-size:16px;">当前账号没有访问该页面的权限。</p>
+        <p class="muted">读者账号只能访问馆藏检索与个人中心，馆员页面请使用馆员工号登录。</p>
+        <a class="btn" th:href="@{/}">返回首页</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

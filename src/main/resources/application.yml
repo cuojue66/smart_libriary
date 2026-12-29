@@ -1,0 +1,33 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: smart-library
+  datasource:
+    url: "jdbc:mysql://127.0.0.1:3306/smart_library?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
+    username: root
+    password: "201131"
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+  mvc:
+    format:
+      date: iso
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+  type-aliases-package: com.hbu.library.domain
+
+logging:
+  level:
+    com.hbu.library.mapper: debug
